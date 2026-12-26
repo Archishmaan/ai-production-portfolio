@@ -29,8 +29,8 @@
           },
           "conditions": [
             {
-              "id": "88328c4d-0864-5e79-9a4a-d871399bfbed",
-              "leftValue": "={{ $json.body.event === 'failover' }}",
+              "id": "a1cb2cf5-cca0-56be-b596-5926f1a1fde2",
+              "leftValue": "={{ $json.body.event.startsWith('provider_') }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -43,8 +43,8 @@
         },
         "options": {}
       },
-      "id": "88328c4d-0864-5e79-9a4a-d871399bfbed",
-      "name": "Is it a failover?",
+      "id": "a1cb2cf5-cca0-56be-b596-5926f1a1fde2",
+      "name": "Is it about a provider?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
@@ -57,17 +57,17 @@
         "assignments": {
           "assignments": [
             {
-              "id": "8f231958-3419-5494-8a1e-7580acb14edd",
+              "id": "f4f9a1a2-3b98-5b14-810e-b101529e44bb",
               "name": "text",
-              "value": "=Failover: {{ $json.body.failed_provider }} failed ({{ $json.body.reason }}) for {{ $json.body.team }}. {{ $json.body.recovered ? $json.body.next_provider + ' answered instead.' : $json.body.next_provider + ' failed too, so the caller got an error.' }}",
+              "value": "={{ $json.body.event === 'provider_down' ? `Provider down: ${$json.body.provider} is failing (${$json.body.reason}). ` + ($json.body.next_provider ? `Calls now go to ${$json.body.next_provider}.` : 'There is no other provider to try.') : `Provider recovered: ${$json.body.provider} is answering again. ${$json.body.failed_calls} calls failed over ${$json.body.seconds} seconds.` }}",
               "type": "string"
             }
           ]
         },
         "options": {}
       },
-      "id": "0dfc479a-0225-5bda-aff5-8ad9d06811a0",
-      "name": "Format failover",
+      "id": "5fbc13c8-ec82-5671-a84c-0fb7c16b7448",
+      "name": "Format provider alert",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
@@ -245,18 +245,18 @@
       "main": [
         [
           {
-            "node": "Is it a failover?",
+            "node": "Is it about a provider?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Is it a failover?": {
+    "Is it about a provider?": {
       "main": [
         [
           {
-            "node": "Format failover",
+            "node": "Format provider alert",
             "type": "main",
             "index": 0
           }
@@ -270,7 +270,7 @@
         ]
       ]
     },
-    "Format failover": {
+    "Format provider alert": {
       "main": [
         [
           {

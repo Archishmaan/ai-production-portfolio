@@ -122,7 +122,7 @@ def system_svg() -> str:
           box(360, 520, 520, 62, "Postgres + pgvector",
               "teams and usage, chunks and vectors, paused agent runs"),
           '<rect x="40" y="660" width="1160" height="150" rx="10" fill="#f5eefa" stroke="#7a3fa0"/>']
-    for i, (t, sub) in enumerate((("gateway-budget-alerts", "budget and failover events"),
+    for i, (t, sub) in enumerate((("gateway-budget-alerts", "budget and outage alerts"),
                                   ("rag-ingestion", "documents in"), ("rag-eval-watch", "daily quality check"),
                                   ("agent-approval", "person clicks a link"),
                                   ("demo-chat", "demo client only"))):

@@ -13,9 +13,10 @@
 <rect x="20" y="120" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="20" y="128" width="4" height="42" rx="2" fill="#7a3fa0"/><text x="33" y="137" font-size="10.5" fill="#7a3fa0" font-weight="600">Webhook</text>
 <text x="33" y="153" font-size="12.5" fill="#1c2430">Gateway event</text>
 <rect x="240" y="120" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="240" y="128" width="4" height="42" rx="2" fill="#a35a00"/><text x="253" y="137" font-size="10.5" fill="#a35a00" font-weight="600">IF</text>
-<text x="253" y="153" font-size="12.5" fill="#1c2430">Is it a failover?</text>
+<text x="253" y="153" font-size="12.5" fill="#1c2430">Is it about a</text>
+<text x="253" y="167" font-size="12.5" fill="#1c2430">provider?</text>
 <rect x="460" y="20" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="460" y="28" width="4" height="42" rx="2" fill="#4a5a6a"/><text x="473" y="37" font-size="10.5" fill="#4a5a6a" font-weight="600">Edit Fields</text>
-<text x="473" y="53" font-size="12.5" fill="#1c2430">Format failover</text>
+<text x="473" y="53" font-size="12.5" fill="#1c2430">Format provider alert</text>
 <rect x="460" y="220" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="460" y="228" width="4" height="42" rx="2" fill="#4a5a6a"/><text x="473" y="237" font-size="10.5" fill="#4a5a6a" font-weight="600">Edit Fields</text>
 <text x="473" y="253" font-size="12.5" fill="#1c2430">Format budget alert</text>
 <rect x="700" y="120" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="700" y="128" width="4" height="42" rx="2" fill="#1f5fbf"/><text x="713" y="137" font-size="10.5" fill="#1f5fbf" font-weight="600">HTTP Request</text>

@@ -62,12 +62,21 @@ def chat(key, text="hello", **kw):
 code, body = call(N8N + "/demo-chat", {"message": "hi from n8n"})
 expect("demo-chat answers", code == 200 and "hi from n8n" in body.get("answer", ""), json.dumps(body)[:160])
 
-# 1. gateway-budget-alerts: failover
+# 1. gateway-budget-alerts: one alert when a provider goes down, one when it recovers
+chat(ENV["DEMO_TEAM_KEY"])  # closes an outage left open by an earlier run
+time.sleep(1)
 n = seen()
-call(GATEWAY + "/admin/mock/mock-primary", {"mode": "fail_first_n", "first_n": 1}, ADMIN)
+call(GATEWAY + "/admin/mock/mock-primary", {"mode": "fail_first_n", "first_n": 3}, ADMIN)
 code, body = chat(ENV["DEMO_TEAM_KEY"])
 expect("gateway fails over", code == 200 and body["gateway"]["provider"] == "mock-secondary")
-expect("failover alert arrives", bool(inbox("Failover: mock-primary", since=n)))
+for _ in range(2):
+    chat(ENV["DEMO_TEAM_KEY"])
+expect("outage alert arrives", bool(inbox("Provider down: mock-primary", since=n)))
+time.sleep(11)  # longer than outage_quiet_seconds
+chat(ENV["DEMO_TEAM_KEY"])
+expect("recovery alert counts the failures", bool(inbox("Provider recovered: mock-primary", "3 calls", since=n)))
+downs = sum("Provider down" in m["text"] for m in call(INBOX + "/messages")[1][n:])
+expect("three failures sent one outage alert", downs == 1, f"{downs} sent")
 
 # 1. budget: a fresh team, so the check can be repeated within a month
 _, team = call(GATEWAY + "/admin/teams", {"name": f"check-{int(time.time())}", "monthly_budget_usd": 0.01,

@@ -18,6 +18,11 @@ after, so simultaneous requests cannot overspend together.
 3. *What if a provider is slow rather than down?* Today each call waits for a timeout, up to 20 seconds. The next step
    is a circuit breaker that skips a provider after repeated failures.
 
+4. *How do you avoid alert floods?* My first version sent one alert per failover, and a 45-second load test put about
+   105 near-identical messages in the inbox. Now one Redis record per provider tracks the outage, so there is one
+   message at the start and one at the end. The end waits for ten quiet seconds, so a flapping provider stays quiet too.
+   The limit: recovery is only noticed when a call succeeds, so with no traffic there is no recovery message.
+
 **Failure modes.** Redis or Postgres down: requests fail, which protects the budget but costs availability. A
 provider that charged for a call that timed out: the gateway does not see that cost. Crash mid-call: the reservation
 expires after five minutes. All requests from one team queue on its row lock for a moment.

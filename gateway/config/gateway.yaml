@@ -9,6 +9,8 @@ providers:
 # First provider plus one retry on the next one.
 max_attempts: 2
 timeout_seconds: 20
+# A provider outage is over at the first success after this long without a failure.
+outage_quiet_seconds: 10
 default_max_tokens: 512
 # Keeps prompts far below the size where providers switch to long-context prices.
 max_prompt_chars: 200000

@@ -34,9 +34,9 @@ Cost control with a person in the loop, without n8n touching live traffic.
 
 | Node | What it does |
 |---|---|
-| Gateway event (Webhook) | Receives `POST /webhook/gateway-events` from the gateway: `failover`, `budget_80` or `budget_100` |
-| Is it a failover? (IF) | Picks the message format |
-| Format failover / Format budget alert (Edit Fields) | Writes one readable line with the team, spend, budget or failed provider |
+| Gateway event (Webhook) | Receives `POST /webhook/gateway-events` from the gateway: `provider_down`, `provider_recovered`, `budget_80` or `budget_100` |
+| Is it about a provider? (IF) | Picks the message format |
+| Format provider alert / Format budget alert (Edit Fields) | Writes one readable line: the provider and its failed calls, or the team and its spend |
 | Notify event (HTTP Request) | Sends it |
 | Every hour (Schedule) | Starts the second branch |
 | Get usage (HTTP Request) | `GET /admin/usage` with the admin key |

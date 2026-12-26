@@ -9,6 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 import httpx
 import psycopg
 import pytest
+import redis
 from fastapi.testclient import TestClient
 
 os.environ["DATABASE_URL"] = os.environ["TEST_DATABASE_URL"]
@@ -32,6 +33,8 @@ def client():
 def reset_mocks(client):
     for p in main.app.state.providers:
         p.set_failure("none")
+    with redis.Redis.from_url(os.environ["REDIS_URL"]) as r:
+        r.delete("outage:mock-primary", "outage:mock-secondary")
 
 
 @pytest.fixture
@@ -148,7 +151,34 @@ def test_failover_and_webhook(client, events, mode):
     g = r.json()["gateway"]
     assert g["provider"] == "mock-secondary" and len(g["attempts"]) == 2
     e = wait_for(events)[0]
-    assert (e["event"], e["failed_provider"], e["recovered"]) == ("failover", "mock-primary", True)
+    assert (e["event"], e["provider"], e["next_provider"]) == ("provider_down", "mock-primary", "mock-secondary")
+
+
+def test_outage_sends_one_alert_at_each_end(client, events, monkeypatch):
+    monkeypatch.setitem(main.load_config(), "outage_quiet_seconds", 0)
+    _, auth = team(client)
+    main.app.state.providers[0].set_failure("error_500")
+    with ThreadPoolExecutor(10) as ex:
+        assert all(r.status_code == 200 for r in ex.map(lambda _: ask(client, auth), range(30)))
+    main.app.state.providers[0].set_failure("none")
+    for _ in range(5):
+        ask(client, auth)
+    wait_for(events, 2)
+    time.sleep(0.2)  # leave time for any extra alert to show up
+    sent = [e for _, e in events]
+    assert [e["event"] for e in sent] == ["provider_down", "provider_recovered"]
+    assert sent[1]["failed_calls"] == 30
+
+
+def test_flapping_provider_does_not_send_pairs(client, events):
+    _, auth = team(client)
+    for _ in range(5):  # fails, works, fails, works... inside the quiet period
+        main.app.state.providers[0].set_failure("fail_first_n", 1)
+        ask(client, auth)
+        ask(client, auth)
+    wait_for(events, 1)
+    time.sleep(0.2)
+    assert [e["event"] for _, e in events] == ["provider_down"]
 
 
 def test_all_providers_fail(client, events):
@@ -158,6 +188,7 @@ def test_all_providers_fail(client, events):
     r = ask(client, auth)
     assert r.status_code == 502
     assert [a["outcome"] for a in r.json()["error"]["attempts"]] == ["http_500", "http_500"]
+    assert {e["provider"] for e in wait_for(events, 2)} == {"mock-primary", "mock-secondary"}
     assert usage(client, t)["spend_usd"] == 0
     with psycopg.connect(os.environ["DATABASE_URL"]) as c:  # nothing left reserved
         assert c.execute("SELECT count(*) FROM reservations WHERE team_id = %s", (t["id"],)).fetchone()[0] == 0

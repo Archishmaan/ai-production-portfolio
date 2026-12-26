@@ -12,7 +12,7 @@ flowchart LR
   agents[Agents service<br/>LangGraph, approval gate] --> gw
   agents --> rag
   gw --> prov[Providers<br/>2 mocks, OpenAI, Anthropic]
-  gw -. budget and failover events .-> n8n[n8n flows]
+  gw -. budget and outage events .-> n8n[n8n flows]
   n8n -. documents, daily evals .-> rag
   agents -. approval request .-> n8n
   n8n -. approve or reject .-> agents
@@ -55,7 +55,8 @@ set -a; . ./.env; set +a
 ```
 
 **1. Failover.** Break the primary provider, then make a call. `gateway.attempts` in the reply shows the failure and
-the retry, and an alert appears in the [inbox](http://localhost:8090).
+the retry, and an alert appears in the [inbox](http://localhost:8090). Make the call again after ten seconds and a second
+message says the provider has recovered.
 
 ```bash
 curl -s localhost:8000/admin/mock/mock-primary -H "X-Admin-Key: $GATEWAY_ADMIN_KEY" -H 'Content-Type: application/json' -d '{"mode":"fail_first_n","first_n":1}'
@@ -108,7 +109,9 @@ worst-case cost, call the provider, then replace the reservation with the real c
   pass and overspend together. Reserving first prevents that. A test fires 20 requests at once to prove it.
 - **Failover.** A timeout, a 5xx or a 429 gets one retry on the next provider. Other 4xx errors do not, because a bad
   request fails everywhere.
-- **Events.** Failovers and budget alerts are posted to n8n in the background, so a dead webhook never slows a caller.
+- **Events.** Outage and budget alerts are posted to n8n in the background, so a dead webhook never slows a caller.
+- **One alert per outage.** A failing provider sends one message when it goes down and one when it is stable again,
+  with the number of failed calls. A provider that fails on and off does not send a stream of alerts.
 
 ### RAG
 

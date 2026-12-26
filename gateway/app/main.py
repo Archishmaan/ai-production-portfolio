@@ -14,8 +14,10 @@ from opentelemetry import trace
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel, Field
 from redis.asyncio import Redis
+from redis.exceptions import RedisError
 
 from . import observability as obs
+from . import outages
 from .config import estimate_tokens, load_config, price
 from .providers import AnthropicProvider, MockProvider, OpenAIProvider, ProviderError
 from .ratelimit import take
@@ -107,6 +109,21 @@ def emit(event: dict):
         task.add_done_callback(app.state.tasks.discard)
 
 
+async def track_outages(attempts: list[dict], quiet: int):
+    """Alert when a provider goes down or recovers, not on every failed call."""
+    try:
+        for i, a in enumerate(attempts):
+            if a["outcome"] == "ok":
+                if ended := await outages.succeeded(app.state.redis, a["provider"], quiet):
+                    emit({"event": "provider_recovered", "provider": a["provider"],
+                          "failed_calls": ended[0], "seconds": ended[1]})
+            elif a["retryable"] and await outages.failed(app.state.redis, a["provider"]):
+                emit({"event": "provider_down", "provider": a["provider"], "reason": a["outcome"],
+                      "next_provider": attempts[i + 1]["provider"] if i + 1 < len(attempts) else None})
+    except RedisError as e:  # never fail an answered call over an alert
+        obs.log("outage_tracking_failed", logging.WARNING, reason=type(e).__name__)
+
+
 @app.post("/v1/chat/completions")
 async def chat(req: ChatRequest, authorization: str = Header("")):
     s, cfg, start = app.state, load_config(), time.perf_counter()
@@ -159,19 +176,19 @@ async def chat(req: ChatRequest, authorization: str = Header("")):
                     used = p
                 except ProviderError as e:
                     outcome, retryable = e.reason, e.retryable
-            attempts.append({"provider": p.name, "outcome": outcome,
+            attempts.append({"provider": p.name, "outcome": outcome, "retryable": retryable,
                              "latency_ms": round((time.perf_counter() - t0) * 1000)})
             if used or not retryable:
                 break
         await s.store.record_attempts(request_id, attempts)
+        await track_outages(attempts, cfg["outage_quiet_seconds"])
+        for a in attempts:
+            del a["retryable"]  # internal, not part of the reply
         latency = time.perf_counter() - start
         latency_ms = round(latency * 1000)
 
         if len(attempts) > 1:
             obs.FAILOVERS.labels(attempts[0]["provider"], attempts[1]["provider"]).inc()
-            emit({"event": "failover", "team": team["name"], "request_id": request_id,
-                  "failed_provider": attempts[0]["provider"], "reason": attempts[0]["outcome"],
-                  "next_provider": attempts[1]["provider"], "recovered": used is not None})
         if not used:
             return reject(502, "all_providers_failed", "No provider returned a response.", attempts=attempts)
 
