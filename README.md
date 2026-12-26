@@ -72,7 +72,8 @@ warning at 80% and another at the cut-off. It works once a month per database; `
 for i in $(seq 40); do curl -s -o /dev/null -w '%{http_code} ' localhost:8000/v1/chat/completions -H "Authorization: Bearer $TINY_TEAM_KEY" -H 'Content-Type: application/json' -d "{\"model\":\"fast\",\"max_tokens\":120,\"messages\":[{\"role\":\"user\",\"content\":\"$(printf 'x%.0s' $(seq 1200))\"}]}"; done
 ```
 
-**3. Cited answers.** The first question is covered by the documents. The second is not, and is refused.
+**3. Cited answers.** The first question is covered by the documents. The second is not, and is refused. The mock model just copies the
+two closest sentences, so the second sentence of an answer can be off-topic.
 
 ```bash
 curl -s localhost:8001/query -H 'Content-Type: application/json' -d '{"question":"What does error KS-4012 mean?"}'
