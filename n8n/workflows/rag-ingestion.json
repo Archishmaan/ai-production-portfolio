@@ -1,0 +1,409 @@
+{
+  "id": "rag-ingestion",
+  "name": "rag-ingestion",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "rag-ingest",
+        "options": {}
+      },
+      "id": "7e45baee-d136-54ca-a853-6ef939ab91e8",
+      "name": "Document received",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "75190785-60c8-5d81-94dc-b772a51f9d7d"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3ced9959-99bd-5bc6-ae61-ad920b2f6b5d",
+              "name": "url",
+              "value": "={{ $json.body.url || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "c025ef5c-268a-5c29-b3fd-7256ba20b275",
+              "name": "text",
+              "value": "={{ $json.body.text || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "8d97b4e3-9bac-53ad-8b08-9cbfc93e2f5c",
+              "name": "source",
+              "value": "={{ $json.body.source || $json.body.url || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0eabf208-c7a6-5c4f-9904-74179e94d052",
+      "name": "Read webhook fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a9622263-80d6-5eca-b691-530aa30196ec",
+      "name": "Run by hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fc4ff0c3-bf37-58c8-a5e8-67588f5b6cd8",
+              "name": "url",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "ff2f1be3-1750-5c2c-a488-44b3f94eb783",
+              "name": "text",
+              "value": "# Coffee machine (fictional)\nThe Harborlight coffee machine is descaled every Friday at 16:00 by the facilities team.",
+              "type": "string"
+            },
+            {
+              "id": "533e8393-6fc2-50f7-8158-3cc375d8b3a2",
+              "name": "source",
+              "value": "coffee-machine.md",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7dbab78e-5537-54e7-827f-22163e592c46",
+      "name": "Sample document",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7b5c9792-bd87-5b0c-8ce5-e5a96c2a05cd",
+              "leftValue": "={{ $json.url !== '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7b5c9792-bd87-5b0c-8ce5-e5a96c2a05cd",
+      "name": "Is it a URL?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        460,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.url }}",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "responseFormat": "text",
+              "outputPropertyName": "text"
+            }
+          }
+        }
+      },
+      "id": "cdfb7919-6b0b-5cb3-bf88-9e60cb3fed1f",
+      "name": "Download document",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        260
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://rag:8000/ingest",
+        "options": {
+          "timeout": 120000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text, source: $('Is it a URL?').item.json.source }) }}"
+      },
+      "id": "90cc6cc8-296b-5712-8fdf-30ee732f9229",
+      "name": "Ingest into RAG",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        920,
+        100
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO ingestion_log (source, chunks) VALUES ($1, $2) RETURNING source, chunks",
+        "options": {
+          "queryReplacement": "={{ [$json.source, $json.chunks] }}"
+        }
+      },
+      "id": "863fdb72-177a-5306-89eb-0cb9f9654900",
+      "name": "Log ingestion",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1160,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "portfolioPostgres",
+          "name": "Portfolio Postgres (ops)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6c7d3483-47a3-5103-909e-5d8fbced5a07",
+              "name": "text",
+              "value": "=Indexed {{ $json.chunks }} chunks from {{ $json.source }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "677ac26c-20c8-5192-bafb-ad7309b6ab91",
+      "name": "Format success",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1380,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "872a3800-5a16-5fa3-863e-614b28890299",
+              "name": "text",
+              "value": "=Could not index {{ $('Is it a URL?').item.json.source || 'the document' }}: {{ $json.error?.message ?? $json.error ?? 'unknown error' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ef46c3f7-6008-520f-b058-62f0fa9c9094",
+      "name": "Format failure",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1160,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://inbox:8090",
+        "options": {
+          "timeout": 120000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text }) }}"
+      },
+      "id": "60822d21-808e-5d94-a26d-fce5a5c209f7",
+      "name": "Notify result",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1600,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Document received": {
+      "main": [
+        [
+          {
+            "node": "Read webhook fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read webhook fields": {
+      "main": [
+        [
+          {
+            "node": "Is it a URL?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run by hand": {
+      "main": [
+        [
+          {
+            "node": "Sample document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample document": {
+      "main": [
+        [
+          {
+            "node": "Is it a URL?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is it a URL?": {
+      "main": [
+        [
+          {
+            "node": "Download document",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ingest into RAG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download document": {
+      "main": [
+        [
+          {
+            "node": "Ingest into RAG",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ingest into RAG": {
+      "main": [
+        [
+          {
+            "node": "Log ingestion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log ingestion": {
+      "main": [
+        [
+          {
+            "node": "Format success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format success": {
+      "main": [
+        [
+          {
+            "node": "Notify result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format failure": {
+      "main": [
+        [
+          {
+            "node": "Notify result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {}
+}

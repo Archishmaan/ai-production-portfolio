@@ -1,0 +1,35 @@
+# Checked by plain code, not by a model. The strictest matching rule wins:
+# deny > approval > allow. A tool with no matching rule needs approval.
+rules:
+  - id: no-prod-admin
+    tool: draft_access_change
+    when: {environment: prod, level: admin}
+    effect: deny
+    reason: Admin access to production is never granted through this workflow.
+  - id: prod-access-needs-human
+    tool: draft_access_change
+    when: {environment: prod}
+    effect: approval
+    reason: Production access always needs a person to approve it.
+  - id: staging-access
+    tool: draft_access_change
+    when: {environment: staging}
+    effect: allow
+    reason: Staging holds synthetic data only.
+  - id: rotation-needs-ticket
+    tool: rotate_api_keys
+    unless: approved_ticket
+    effect: deny
+    reason: Key rotation needs an approved ticket for that service first.
+  - id: rotation-with-ticket
+    tool: rotate_api_keys
+    effect: allow
+    reason: An approved ticket covers this rotation.
+  - id: tickets
+    tool: create_ticket
+    effect: allow
+    reason: Creating a ticket only adds a record.
+  - id: summaries
+    tool: send_summary
+    effect: allow
+    reason: Summaries only read internal documents.

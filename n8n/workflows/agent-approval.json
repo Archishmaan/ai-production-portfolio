@@ -1,0 +1,430 @@
+{
+  "id": "agent-approval",
+  "name": "agent-approval",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "agent-approval",
+        "options": {}
+      },
+      "id": "494f8d9e-6399-58fa-82bb-ff425dd9c0e4",
+      "name": "Approval requested",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "75f79c34-a409-5646-b45f-101324f556b2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f86759dd-846b-5151-a911-753c14bd62a6",
+              "name": "text",
+              "value": "=Approval needed\nRequest: {{ $json.body.request }}\nStep: {{ $json.body.action.tool }} {{ JSON.stringify($json.body.action.args) }}\nWhy: {{ $json.body.reason }}\n\nApprove: {{ $execution.resumeUrl }}{{ $execution.resumeUrl.includes('?') ? '&' : '?' }}decision=approve\n\nReject: {{ $execution.resumeUrl }}{{ $execution.resumeUrl.includes('?') ? '&' : '?' }}decision=reject",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "900cb983-6d90-5c66-b118-d0fa2b09ac55",
+      "name": "Write approval message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://inbox:8090",
+        "options": {
+          "timeout": 120000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text }) }}"
+      },
+      "id": "2d1e93e6-b25a-5db6-a651-ce57e85ee7da",
+      "name": "Ask for a decision",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "webhook",
+        "httpMethod": "GET",
+        "responseMode": "onReceived",
+        "limitWaitTime": true,
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 24,
+        "resumeUnit": "hours",
+        "options": {
+          "responseData": "Decision received. You can close this tab."
+        }
+      },
+      "id": "c6e9e6ab-9887-572c-94bf-5fa26b917807",
+      "name": "Wait for a click",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        0
+      ],
+      "webhookId": "6176a22c-287c-5774-9da7-f811f4f66019"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0d56ebdf-268d-56d1-839c-f1341edd1dc6",
+              "leftValue": "={{ $json.query?.decision === 'approve' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "0d56ebdf-268d-56d1-839c-f1341edd1dc6",
+      "name": "Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://agents:8000/runs/{{ $('Approval requested').item.json.body.run_id }}/approve",
+        "options": {
+          "timeout": 120000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ by: 'n8n approval link', reason: 'Approved in n8n' }) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Approval-Token",
+              "value": "={{ $('Approval requested').item.json.body.approval_token }}"
+            }
+          ]
+        }
+      },
+      "id": "03045feb-3bae-5531-a168-1c1c0cda74f7",
+      "name": "Approve run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        -120
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://agents:8000/runs/{{ $('Approval requested').item.json.body.run_id }}/reject",
+        "options": {
+          "timeout": 120000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ by: 'n8n approval link', reason: 'Rejected or timed out in n8n' }) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Approval-Token",
+              "value": "={{ $('Approval requested').item.json.body.approval_token }}"
+            }
+          ]
+        }
+      },
+      "id": "79396933-6b2e-5d48-9af1-38c4f1f091fb",
+      "name": "Reject run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        120
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 3,
+        "unit": "seconds"
+      },
+      "id": "dfff44b8-650d-59ed-9070-16cf236fd858",
+      "name": "Let the run finish",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1340,
+        0
+      ],
+      "webhookId": "e6f4e21b-1f96-5118-9735-b15fe2670bd4"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=http://agents:8000/runs/{{ $('Approval requested').item.json.body.run_id }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "6ad48c22-6a1f-5ee7-a226-495e0da25021",
+      "name": "Get final status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1560,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "71cdbff1-e125-54d5-9a22-a7b72a165775",
+              "name": "text",
+              "value": "=Run {{ $json.run_id.slice(0, 8) }} is now {{ $json.status }}.\nRequest: {{ $json.request }}\nLast decision: {{ $json.decisions.at(-1).agent }}: {{ $json.decisions.at(-1).reason }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8e78e184-e5cd-593c-a59b-68f93c052135",
+      "name": "Format final status",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1780,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0075a8f1-aaeb-52cc-b033-cb7cba8e95a6",
+              "name": "text",
+              "value": "=The decision for run {{ $('Approval requested').item.json.body.run_id.slice(0, 8) }} was not applied: {{ $json.error?.message ?? $json.error ?? 'unknown error' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b9207416-1276-5624-b3e8-5e86a586b791",
+      "name": "Format failed decision",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1340,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://inbox:8090",
+        "options": {
+          "timeout": 120000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text }) }}"
+      },
+      "id": "c6683e67-d07c-5698-a0e8-632d8826939e",
+      "name": "Send final status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2000,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Approval requested": {
+      "main": [
+        [
+          {
+            "node": "Write approval message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write approval message": {
+      "main": [
+        [
+          {
+            "node": "Ask for a decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask for a decision": {
+      "main": [
+        [
+          {
+            "node": "Wait for a click",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for a click": {
+      "main": [
+        [
+          {
+            "node": "Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved?": {
+      "main": [
+        [
+          {
+            "node": "Approve run",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approve run": {
+      "main": [
+        [
+          {
+            "node": "Let the run finish",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format failed decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reject run": {
+      "main": [
+        [
+          {
+            "node": "Let the run finish",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format failed decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Let the run finish": {
+      "main": [
+        [
+          {
+            "node": "Get final status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get final status": {
+      "main": [
+        [
+          {
+            "node": "Format final status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format final status": {
+      "main": [
+        [
+          {
+            "node": "Send final status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format failed decision": {
+      "main": [
+        [
+          {
+            "node": "Send final status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {}
+}

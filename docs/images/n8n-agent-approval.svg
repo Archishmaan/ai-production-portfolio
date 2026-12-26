@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2204 458" width="2204" height="458" role="img" style="min-width:1763px" aria-label="n8n workflow agent-approval" font-family="system-ui,-apple-system,Segoe UI,sans-serif">
+<defs><marker id="a-agent-approval" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#6b7785"/></marker></defs>
+<rect width="2204" height="458" rx="10" fill="#f6f8fa"/>
+<path d="M184 169C212 169 212 169 238 169" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-agent-approval)"/>
+<path d="M404 169C432 169 432 169 458 169" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-agent-approval)"/>
+<path d="M624 169C652 169 652 169 678 169" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-agent-approval)"/>
+<path d="M844 169C872 169 872 169 898 169" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-agent-approval)"/>
+<path d="M1064 157C1092 157 1092 49 1118 49" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-agent-approval)"/>
+<path d="M1064 181C1092 181 1092 289 1118 289" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-agent-approval)"/>
+<path d="M1284 37C1322 37 1322 169 1358 169" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-agent-approval)"/>
+<path d="M1284 61C1322 61 1322 409 1358 409" fill="none" stroke="#b0303a" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#a-agent-approval)"/>
+<path d="M1284 277C1322 277 1322 169 1358 169" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-agent-approval)"/>
+<path d="M1284 301C1322 301 1322 409 1358 409" fill="none" stroke="#b0303a" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#a-agent-approval)"/>
+<path d="M1524 169C1552 169 1552 169 1578 169" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-agent-approval)"/>
+<path d="M1744 169C1772 169 1772 169 1798 169" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-agent-approval)"/>
+<path d="M1964 169C1992 169 1992 269 2018 269" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-agent-approval)"/>
+<path d="M1524 409C1772 409 1772 269 2018 269" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-agent-approval)"/>
+<rect x="20" y="140" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="20" y="148" width="4" height="42" rx="2" fill="#7a3fa0"/><text x="33" y="157" font-size="10.5" fill="#7a3fa0" font-weight="600">Webhook</text>
+<text x="33" y="173" font-size="12.5" fill="#1c2430">Approval requested</text>
+<rect x="240" y="140" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="240" y="148" width="4" height="42" rx="2" fill="#4a5a6a"/><text x="253" y="157" font-size="10.5" fill="#4a5a6a" font-weight="600">Edit Fields</text>
+<text x="253" y="173" font-size="12.5" fill="#1c2430">Write approval message</text>
+<rect x="460" y="140" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="460" y="148" width="4" height="42" rx="2" fill="#1f5fbf"/><text x="473" y="157" font-size="10.5" fill="#1f5fbf" font-weight="600">HTTP Request</text>
+<text x="473" y="173" font-size="12.5" fill="#1c2430">Ask for a decision</text>
+<rect x="680" y="140" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="680" y="148" width="4" height="42" rx="2" fill="#b0303a"/><text x="693" y="157" font-size="10.5" fill="#b0303a" font-weight="600">Wait</text>
+<text x="693" y="173" font-size="12.5" fill="#1c2430">Wait for a click</text>
+<rect x="900" y="140" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="900" y="148" width="4" height="42" rx="2" fill="#a35a00"/><text x="913" y="157" font-size="10.5" fill="#a35a00" font-weight="600">IF</text>
+<text x="913" y="173" font-size="12.5" fill="#1c2430">Approved?</text>
+<rect x="1120" y="20" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="1120" y="28" width="4" height="42" rx="2" fill="#1f5fbf"/><text x="1133" y="37" font-size="10.5" fill="#1f5fbf" font-weight="600">HTTP Request</text>
+<text x="1133" y="53" font-size="12.5" fill="#1c2430">Approve run</text>
+<rect x="1120" y="260" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="1120" y="268" width="4" height="42" rx="2" fill="#1f5fbf"/><text x="1133" y="277" font-size="10.5" fill="#1f5fbf" font-weight="600">HTTP Request</text>
+<text x="1133" y="293" font-size="12.5" fill="#1c2430">Reject run</text>
+<rect x="1360" y="140" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="1360" y="148" width="4" height="42" rx="2" fill="#b0303a"/><text x="1373" y="157" font-size="10.5" fill="#b0303a" font-weight="600">Wait</text>
+<text x="1373" y="173" font-size="12.5" fill="#1c2430">Let the run finish</text>
+<rect x="1580" y="140" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="1580" y="148" width="4" height="42" rx="2" fill="#1f5fbf"/><text x="1593" y="157" font-size="10.5" fill="#1f5fbf" font-weight="600">HTTP Request</text>
+<text x="1593" y="173" font-size="12.5" fill="#1c2430">Get final status</text>
+<rect x="1800" y="140" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="1800" y="148" width="4" height="42" rx="2" fill="#4a5a6a"/><text x="1813" y="157" font-size="10.5" fill="#4a5a6a" font-weight="600">Edit Fields</text>
+<text x="1813" y="173" font-size="12.5" fill="#1c2430">Format final status</text>
+<rect x="1360" y="380" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="1360" y="388" width="4" height="42" rx="2" fill="#4a5a6a"/><text x="1373" y="397" font-size="10.5" fill="#4a5a6a" font-weight="600">Edit Fields</text>
+<text x="1373" y="413" font-size="12.5" fill="#1c2430">Format failed decision</text>
+<rect x="2020" y="240" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="2020" y="248" width="4" height="42" rx="2" fill="#1f5fbf"/><text x="2033" y="257" font-size="10.5" fill="#1f5fbf" font-weight="600">HTTP Request</text>
+<text x="2033" y="273" font-size="12.5" fill="#1c2430">Send final status</text>
+<text x="1069" y="152" font-size="11" fill="#46505c">true</text>
+<text x="1069" y="194" font-size="11" fill="#46505c">false</text>
+<text x="1289" y="32" font-size="11" fill="#46505c">ok</text>
+<text x="1289" y="74" font-size="11" fill="#46505c">error</text>
+<text x="1289" y="272" font-size="11" fill="#46505c">ok</text>
+<text x="1289" y="314" font-size="11" fill="#46505c">error</text>
+</svg>

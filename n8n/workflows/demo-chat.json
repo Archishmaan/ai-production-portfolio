@@ -1,0 +1,120 @@
+{
+  "id": "demo-chat",
+  "name": "demo-chat",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "demo-chat",
+        "options": {},
+        "responseMode": "responseNode"
+      },
+      "id": "30d3d0bb-fdee-584e-99e5-e54fa5dc6c1b",
+      "name": "Chat message",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "7d1f0c53-9f0c-5563-b86e-b9f732154ad8"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://gateway:8000/v1/chat/completions",
+        "options": {
+          "timeout": 120000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'fast', messages: [{ role: 'user', content: String($json.body.message ?? '') }] }) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "id": "153ed426-eb68-5531-a845-c68854b57c3a",
+      "name": "Call the gateway",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "gatewayDemoTeamKey",
+          "name": "Gateway demo team key"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ answer: $json.choices[0].message.content, provider: $json.gateway.provider, latency_ms: $json.gateway.latency_ms, estimated_cost_usd: $json.gateway.estimated_cost }) }}",
+        "options": {}
+      },
+      "id": "b55f5181-7f9a-5906-8d97-013f20bb8938",
+      "name": "Reply",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: String($json.error?.message ?? $json.error ?? 'gateway error') }) }}",
+        "options": {
+          "responseCode": 502
+        }
+      },
+      "id": "a67ef75e-9cd6-5be0-8058-66825403f6c6",
+      "name": "Reply with error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "Chat message": {
+      "main": [
+        [
+          {
+            "node": "Call the gateway",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call the gateway": {
+      "main": [
+        [
+          {
+            "node": "Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply with error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {}
+}

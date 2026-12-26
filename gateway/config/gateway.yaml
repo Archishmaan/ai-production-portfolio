@@ -1,0 +1,31 @@
+# Providers are tried in this order. Real providers are skipped unless their
+# API key is set, so the default stack only ever calls the two mocks.
+providers:
+  - {name: openai, type: openai}
+  - {name: anthropic, type: anthropic}
+  - {name: mock-primary, type: mock, latency_ms: 40}
+  - {name: mock-secondary, type: mock, latency_ms: 60}
+
+# First provider plus one retry on the next one.
+max_attempts: 2
+timeout_seconds: 20
+default_max_tokens: 512
+# Keeps prompts far below the size where providers switch to long-context prices.
+max_prompt_chars: 200000
+
+# Public model name -> model id at each provider.
+models:
+  fast:
+    openai: gpt-6-luna
+    anthropic: claude-haiku-5-5
+    mock-primary: mock-small
+    mock-secondary: mock-small
+
+# USD per 1M tokens, checked on 2026-12-26 against
+#   https://developers.openai.com/api/docs/pricing
+#   https://platform.claude.com/docs/en/about-claude/pricing
+# Mock prices are invented, and high enough that a small budget runs out in a demo.
+prices:
+  gpt-6-luna: {input: 0.10, output: 0.50}
+  claude-haiku-5-5: {input: 0.10, output: 0.50}
+  mock-small: {input: 3.00, output: 15.00}

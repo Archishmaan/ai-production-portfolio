@@ -1,0 +1,152 @@
+# Ports are bound to 127.0.0.1: this is a local demo stack, not a deployment.
+name: ai-portfolio
+
+x-restart: &restart
+  restart: unless-stopped
+
+services:
+  postgres:
+    <<: *restart
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      # Over TCP: the image's first-run setup server listens only on a socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d ops"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    <<: *restart
+    image: redis:7-alpine
+    volumes: [redis-data:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  gateway:
+    <<: *restart
+    build: ./gateway
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres/gateway
+      TEST_DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres/gateway_test
+      REDIS_URL: redis://redis:6379/0
+      TEST_REDIS_URL: redis://redis:6379/1
+      GATEWAY_ADMIN_KEY: ${GATEWAY_ADMIN_KEY}
+      DEMO_TEAM_KEY: ${DEMO_TEAM_KEY}
+      TINY_TEAM_KEY: ${TINY_TEAM_KEY}
+      RAG_TEAM_KEY: ${RAG_TEAM_KEY}
+      AGENTS_TEAM_KEY: ${AGENTS_TEAM_KEY}
+      GATEWAY_WEBHOOK_URL: ${GATEWAY_WEBHOOK_URL:-}
+      MOCK_PRIMARY_FAIL_MODE: ${MOCK_PRIMARY_FAIL_MODE:-none}
+      MOCK_PRIMARY_FAIL_FIRST_N: ${MOCK_PRIMARY_FAIL_FIRST_N:-0}
+      MOCK_SECONDARY_FAIL_MODE: ${MOCK_SECONDARY_FAIL_MODE:-none}
+      MOCK_SECONDARY_FAIL_FIRST_N: ${MOCK_SECONDARY_FAIL_FIRST_N:-0}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OTEL_ENABLED: ${OTEL_ENABLED:-false}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck: &py-health
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/healthz')"]
+      interval: 5s
+      start_period: 60s
+      retries: 12
+
+  rag:
+    <<: *restart
+    build: ./rag
+    ports: ["127.0.0.1:8001:8000"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres/rag
+      TEST_DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres/rag_test
+      GATEWAY_URL: http://gateway:8000
+      GATEWAY_KEY: ${RAG_TEAM_KEY}
+      EMBEDDER: ${EMBEDDER:-local}
+      RERANKER: ${RERANKER:-local}
+    volumes:
+      - ./rag/evals:/srv/evals
+    depends_on:
+      postgres: {condition: service_healthy}
+      gateway: {condition: service_healthy}
+    healthcheck: *py-health
+
+  agents:
+    <<: *restart
+    build: ./agents
+    ports: ["127.0.0.1:8002:8000"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres/agents
+      TEST_DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres/agents_test
+      GATEWAY_URL: http://gateway:8000
+      GATEWAY_KEY: ${AGENTS_TEAM_KEY}
+      RAG_URL: http://rag:8000
+      PUBLIC_URL: http://agents:8000
+      AGENTS_ADMIN_KEY: ${AGENTS_ADMIN_KEY}
+      AGENTS_WEBHOOK_URL: ${AGENTS_WEBHOOK_URL:-}
+    depends_on:
+      postgres: {condition: service_healthy}
+      gateway: {condition: service_healthy}
+      rag: {condition: service_healthy}
+    healthcheck: *py-health
+
+  inbox:
+    <<: *restart
+    build: ./inbox
+    ports: ["127.0.0.1:8090:8090"]
+
+  n8n:
+    <<: *restart
+    image: n8nio/n8n:3.7.6
+    ports: ["127.0.0.1:5678:5678"]
+    environment:
+      N8N_HOST: localhost
+      WEBHOOK_URL: http://localhost:5678/
+      N8N_SECURE_COOKIE: "false"   # plain http on localhost
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      GENERIC_TIMEZONE: UTC
+    volumes:
+      - n8n-data:/home/node/.n8n
+      - ./n8n/workflows:/workflows:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5678/healthz || exit 1"]
+      interval: 5s
+      start_period: 60s
+      retries: 12
+
+  prometheus:
+    <<: *restart
+    image: prom/prometheus:v3.17.0
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+
+  grafana:
+    <<: *restart
+    image: grafana/grafana:13.4.1
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"    # view-only, localhost
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./docs/grafana:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+
+volumes:
+  postgres-data:
+  redis-data:
+  n8n-data:
+  prometheus-data:
+  grafana-data:

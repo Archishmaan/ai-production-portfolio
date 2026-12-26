@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI production portfolio: system flow</title>
+<style>
+body{margin:0;background:#fff;color:#1c2430;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1240px;margin:0 auto;padding:32px 20px 48px}
+h1{font-size:28px;line-height:1.2;margin:0 0 6px} h2{font-size:20px;margin:44px 0 4px} h3{font-size:16px;margin:28px 0 4px}
+p{max-width:70ch;margin:0 0 12px}
+.scroll{overflow-x:auto} .system svg{display:block;width:100%;min-width:900px;height:auto}
+.flow svg{display:block;max-width:100%;height:auto}
+ul.legend{list-style:none;display:flex;flex-wrap:wrap;gap:6px 22px;padding:0;margin:14px 0 18px;font-size:14px}
+.legend i{display:inline-block;width:22px;height:12px;margin-right:7px;vertical-align:-1px;border:2px solid;border-radius:3px;box-sizing:border-box}
+.legend i.line{height:0;border-width:2px 0 0;border-radius:0;vertical-align:4px}
+footer{margin-top:44px;padding-top:16px;border-top:1px solid #d5dbe3;font-size:14px;color:#46505c}
+</style></head><body><main>
+<h1>AI production portfolio</h1>
+<p>Three services share one LLM gateway. n8n handles alerts, ingestion, scheduled checks and approvals.</p>
+<ul class="legend">
+<li><i style="color:#1f5fbf"></i>Built</li><li><i style="color:#a35a00"></i>Mocked</li>
+<li><i style="color:#6b7785;border-style:dashed"></i>Planned</li>
+<li><i class="line" style="color:#46505c"></i>Data flow</li>
+<li><i class="line" style="color:#7a3fa0;border-style:dashed"></i>Alert, eval and approval loops</li></ul>
+<div class="scroll system"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 930" role="img" aria-labelledby="sys-title" font-family="system-ui,-apple-system,Segoe UI,sans-serif">
+<title id="sys-title">Clients, RAG and agents call the gateway, which calls the providers. n8n connects at the edges.</title><defs>
+<marker id="flow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#46505c"/></marker>
+<marker id="loop" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#7a3fa0"/></marker>
+</defs>
+<path d="M220 130H398" fill="none" stroke="#46505c" stroke-width="1.7" marker-end="url(#flow)"/>
+<text x="236" y="122" font-size="12" fill="#46505c" text-anchor="start">chat completions</text>
+<path d="M800 130H958" fill="none" stroke="#46505c" stroke-width="1.7" marker-end="url(#flow)"/>
+<text x="815" y="122" font-size="12" fill="#46505c" text-anchor="start">one retry on failure</text>
+<path d="M470 330V232" fill="none" stroke="#46505c" stroke-width="1.7" marker-end="url(#flow)"/>
+<path d="M740 330V232" fill="none" stroke="#46505c" stroke-width="1.7" marker-end="url(#flow)"/>
+<text x="480" y="300" font-size="12" fill="#46505c" text-anchor="start">LLM calls</text>
+<text x="750" y="300" font-size="12" fill="#46505c" text-anchor="start">LLM calls</text>
+<path d="M640 385H582" fill="none" stroke="#46505c" stroke-width="1.7" marker-end="url(#flow)"/>
+<path d="M610 230V518" fill="none" stroke="#46505c" stroke-width="1.7" marker-end="url(#flow)"/>
+<path d="M470 440V518" fill="none" stroke="#46505c" stroke-width="1.7" marker-end="url(#flow)"/>
+<path d="M740 440V518" fill="none" stroke="#46505c" stroke-width="1.7" marker-end="url(#flow)"/>
+<path d="M400 212H110V328" fill="none" stroke="#46505c" stroke-width="1.7" marker-end="url(#flow)"/>
+<text x="120" y="300" font-size="12" fill="#46505c" text-anchor="start">token buckets</text>
+<path d="M800 205H900V360H958" fill="none" stroke="#46505c" stroke-width="1.7" marker-end="url(#flow)"/>
+<text x="908" y="322" font-size="12" fill="#46505c" text-anchor="start">metrics</text>
+<path d="M1070 360H1088" fill="none" stroke="#46505c" stroke-width="1.7" marker-end="url(#flow)"/>
+<path d="M400 170H245V698" fill="none" stroke="#7a3fa0" stroke-width="1.7" stroke-dasharray="6 5" marker-end="url(#loop)"/>
+<text x="238" y="480" font-size="12" fill="#46505c" text-anchor="end">alerts</text>
+<path d="M310 698V395H358" fill="none" stroke="#46505c" stroke-width="1.7" marker-end="url(#flow)"/>
+<path d="M540 698V625H335V425H358" fill="none" stroke="#7a3fa0" stroke-width="1.7" stroke-dasharray="6 5" marker-end="url(#loop)" marker-start="url(#loop)"/>
+<text x="345" y="617" font-size="12" fill="#46505c" text-anchor="start">scheduled evals</text>
+<path d="M880 410H930V698" fill="none" stroke="#7a3fa0" stroke-width="1.7" stroke-dasharray="6 5" marker-end="url(#loop)" marker-start="url(#loop)"/>
+<text x="940" y="520" font-size="12" fill="#46505c" text-anchor="start">asks a person, then</text>
+<text x="940" y="537" font-size="12" fill="#46505c" text-anchor="start">approves or rejects</text>
+<path d="M1200 735H1222V275H780V232" fill="none" stroke="#46505c" stroke-width="1.7" marker-end="url(#flow)"/>
+<rect x="40" y="85" width="180" height="90" rx="8" fill="#fff" stroke="#1f5fbf" stroke-width="1.6"/><text x="52" y="108" font-size="15" font-weight="600" fill="#1c2430">Clients</text><text x="52" y="127" font-size="12.5" fill="#46505c">curl, demo script,</text><text x="52" y="144" font-size="12.5" fill="#46505c">load script</text>
+<rect x="400" y="60" width="400" height="170" rx="8" fill="#fff" stroke="#1f5fbf" stroke-width="1.6"/><text x="412" y="83" font-size="15" font-weight="600" fill="#1c2430">LLM gateway</text><text x="412" y="102" font-size="12.5" fill="#46505c">FastAPI. Every model call goes through here.</text>
+<rect x="414" y="118" width="178" height="38" rx="6" fill="#eaf1fb"/><text x="503" y="142" font-size="13.5" text-anchor="middle" fill="#1c2430">Team API keys</text>
+<rect x="602" y="118" width="178" height="38" rx="6" fill="#eaf1fb"/><text x="691" y="142" font-size="13.5" text-anchor="middle" fill="#1c2430">Monthly budgets</text>
+<rect x="414" y="166" width="178" height="38" rx="6" fill="#eaf1fb"/><text x="503" y="190" font-size="13.5" text-anchor="middle" fill="#1c2430">Rate limits</text>
+<rect x="602" y="166" width="178" height="38" rx="6" fill="#eaf1fb"/><text x="691" y="190" font-size="13.5" text-anchor="middle" fill="#1c2430">Failover</text>
+<rect x="960" y="48" width="240" height="38" rx="8" fill="#fff" stroke="#a35a00" stroke-width="1.6"/><text x="972" y="71" font-size="13.5" font-weight="600" fill="#1c2430">Mock provider, primary</text>
+<rect x="960" y="95" width="240" height="38" rx="8" fill="#fff" stroke="#a35a00" stroke-width="1.6"/><text x="972" y="118" font-size="13.5" font-weight="600" fill="#1c2430">Mock provider, secondary</text>
+<rect x="960" y="142" width="240" height="38" rx="8" fill="#fff" stroke="#1f5fbf" stroke-width="1.6"/><text x="972" y="165" font-size="13.5" font-weight="600" fill="#1c2430">OpenAI adapter (not run live)</text>
+<rect x="960" y="189" width="240" height="38" rx="8" fill="#fff" stroke="#1f5fbf" stroke-width="1.6"/><text x="972" y="212" font-size="13.5" font-weight="600" fill="#1c2430">Anthropic adapter (not run live)</text>
+<rect x="360" y="330" width="220" height="110" rx="8" fill="#fff" stroke="#1f5fbf" stroke-width="1.6"/><text x="372" y="353" font-size="15" font-weight="600" fill="#1c2430">RAG service</text><text x="372" y="372" font-size="12.5" fill="#46505c">vector + keyword search,</text><text x="372" y="389" font-size="12.5" fill="#46505c">rank fusion, reranking,</text><text x="372" y="406" font-size="12.5" fill="#46505c">cited answers, evals</text>
+<rect x="640" y="330" width="240" height="110" rx="8" fill="#fff" stroke="#1f5fbf" stroke-width="1.6"/><text x="652" y="353" font-size="15" font-weight="600" fill="#1c2430">Agents service</text><text x="652" y="372" font-size="12.5" fill="#46505c">LangGraph: plan, research,</text><text x="652" y="389" font-size="12.5" fill="#46505c">review, execute (mock tools)</text>
+<rect x="652" y="400" width="216" height="30" rx="15" fill="#b0303a"/><text x="760" y="420" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">Human approval gate</text>
+<rect x="40" y="330" width="140" height="60" rx="8" fill="#fff" stroke="#1f5fbf" stroke-width="1.6"/><text x="52" y="353" font-size="15" font-weight="600" fill="#1c2430">Redis</text><text x="52" y="372" font-size="12.5" fill="#46505c">rate limiting</text>
+<rect x="960" y="330" width="110" height="60" rx="8" fill="#fff" stroke="#1f5fbf" stroke-width="1.6"/><text x="972" y="353" font-size="14" font-weight="600" fill="#1c2430">Prometheus</text>
+<rect x="1090" y="330" width="110" height="60" rx="8" fill="#fff" stroke="#1f5fbf" stroke-width="1.6"/><text x="1102" y="353" font-size="14" font-weight="600" fill="#1c2430">Grafana</text>
+<rect x="360" y="520" width="520" height="62" rx="8" fill="#fff" stroke="#1f5fbf" stroke-width="1.6"/><text x="372" y="543" font-size="15" font-weight="600" fill="#1c2430">Postgres + pgvector</text><text x="372" y="562" font-size="12.5" fill="#46505c">teams and usage, chunks and vectors, paused agent runs</text>
+<rect x="40" y="660" width="1160" height="150" rx="10" fill="#f5eefa" stroke="#7a3fa0"/>
+<rect x="60" y="700" width="212" height="58" rx="8" fill="#fff" stroke="#1f5fbf" stroke-width="1.6"/><text x="72" y="723" font-size="14" font-weight="600" fill="#1c2430">gateway-budget-alerts</text><text x="72" y="742" font-size="12.5" fill="#46505c">budget and failover events</text>
+<rect x="288" y="700" width="212" height="58" rx="8" fill="#fff" stroke="#1f5fbf" stroke-width="1.6"/><text x="300" y="723" font-size="14" font-weight="600" fill="#1c2430">rag-ingestion</text><text x="300" y="742" font-size="12.5" fill="#46505c">documents in</text>
+<rect x="516" y="700" width="212" height="58" rx="8" fill="#fff" stroke="#1f5fbf" stroke-width="1.6"/><text x="528" y="723" font-size="14" font-weight="600" fill="#1c2430">rag-eval-watch</text><text x="528" y="742" font-size="12.5" fill="#46505c">daily quality check</text>
+<rect x="744" y="700" width="212" height="58" rx="8" fill="#fff" stroke="#1f5fbf" stroke-width="1.6"/><text x="756" y="723" font-size="14" font-weight="600" fill="#1c2430">agent-approval</text><text x="756" y="742" font-size="12.5" fill="#46505c">person clicks a link</text>
+<rect x="972" y="700" width="212" height="58" rx="8" fill="#fff" stroke="#1f5fbf" stroke-width="1.6"/><text x="984" y="723" font-size="14" font-weight="600" fill="#1c2430">demo-chat</text><text x="984" y="742" font-size="12.5" fill="#46505c">demo client only</text>
+<text x="1190" y="684" font-size="15" font-weight="700" fill="#7a3fa0" text-anchor="end">n8n, around the edges</text>
+<text x="60" y="792" font-size="12" fill="#46505c" text-anchor="start">Every flow except demo-chat notifies the demo inbox, a local stand-in for Slack or email (mocked).</text>
+<rect x="40" y="850" width="216" height="40" rx="8" fill="#fff" stroke="#6b7785" stroke-width="1.6" stroke-dasharray="5 4"/><text x="52" y="873" font-size="14" font-weight="600" fill="#1c2430">Streaming</text>
+<rect x="276" y="850" width="216" height="40" rx="8" fill="#fff" stroke="#6b7785" stroke-width="1.6" stroke-dasharray="5 4"/><text x="288" y="873" font-size="14" font-weight="600" fill="#1c2430">Semantic caching</text>
+<rect x="512" y="850" width="216" height="40" rx="8" fill="#fff" stroke="#6b7785" stroke-width="1.6" stroke-dasharray="5 4"/><text x="524" y="873" font-size="14" font-weight="600" fill="#1c2430">Per-task model routing</text>
+<rect x="748" y="850" width="216" height="40" rx="8" fill="#fff" stroke="#6b7785" stroke-width="1.6" stroke-dasharray="5 4"/><text x="760" y="873" font-size="14" font-weight="600" fill="#1c2430">Audit log retention</text>
+<rect x="984" y="850" width="216" height="40" rx="8" fill="#fff" stroke="#6b7785" stroke-width="1.6" stroke-dasharray="5 4"/><text x="996" y="873" font-size="14" font-weight="600" fill="#1c2430">Service sign-in</text>
+</svg></div>
+<h2>The five n8n flows</h2>
+<p>Drawn from the importable JSON files in <code>n8n/workflows/</code>.</p>
+<h3>agent-approval</h3><div class="scroll flow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2204 458" width="2204" height="458" role="img" style="min-width:1763px" aria-label="n8n workflow agent-approval" font-family="system-ui,-apple-system,Segoe UI,sans-serif">
+<defs><marker id="a-agent-approval" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#6b7785"/></marker></defs>
+<rect width="2204" height="458" rx="10" fill="#f6f8fa"/>
+<path d="M184 169C212 169 212 169 238 169" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-agent-approval)"/>
+<path d="M404 169C432 169 432 169 458 169" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-agent-approval)"/>
+<path d="M624 169C652 169 652 169 678 169" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-agent-approval)"/>
+<path d="M844 169C872 169 872 169 898 169" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-agent-approval)"/>
+<path d="M1064 157C1092 157 1092 49 1118 49" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-agent-approval)"/>
+<path d="M1064 181C1092 181 1092 289 1118 289" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-agent-approval)"/>
+<path d="M1284 37C1322 37 1322 169 1358 169" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-agent-approval)"/>
+<path d="M1284 61C1322 61 1322 409 1358 409" fill="none" stroke="#b0303a" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#a-agent-approval)"/>
+<path d="M1284 277C1322 277 1322 169 1358 169" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-agent-approval)"/>
+<path d="M1284 301C1322 301 1322 409 1358 409" fill="none" stroke="#b0303a" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#a-agent-approval)"/>
+<path d="M1524 169C1552 169 1552 169 1578 169" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-agent-approval)"/>
+<path d="M1744 169C1772 169 1772 169 1798 169" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-agent-approval)"/>
+<path d="M1964 169C1992 169 1992 269 2018 269" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-agent-approval)"/>
+<path d="M1524 409C1772 409 1772 269 2018 269" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-agent-approval)"/>
+<rect x="20" y="140" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="20" y="148" width="4" height="42" rx="2" fill="#7a3fa0"/><text x="33" y="157" font-size="10.5" fill="#7a3fa0" font-weight="600">Webhook</text>
+<text x="33" y="173" font-size="12.5" fill="#1c2430">Approval requested</text>
+<rect x="240" y="140" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="240" y="148" width="4" height="42" rx="2" fill="#4a5a6a"/><text x="253" y="157" font-size="10.5" fill="#4a5a6a" font-weight="600">Edit Fields</text>
+<text x="253" y="173" font-size="12.5" fill="#1c2430">Write approval message</text>
+<rect x="460" y="140" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="460" y="148" width="4" height="42" rx="2" fill="#1f5fbf"/><text x="473" y="157" font-size="10.5" fill="#1f5fbf" font-weight="600">HTTP Request</text>
+<text x="473" y="173" font-size="12.5" fill="#1c2430">Ask for a decision</text>
+<rect x="680" y="140" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="680" y="148" width="4" height="42" rx="2" fill="#b0303a"/><text x="693" y="157" font-size="10.5" fill="#b0303a" font-weight="600">Wait</text>
+<text x="693" y="173" font-size="12.5" fill="#1c2430">Wait for a click</text>
+<rect x="900" y="140" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="900" y="148" width="4" height="42" rx="2" fill="#a35a00"/><text x="913" y="157" font-size="10.5" fill="#a35a00" font-weight="600">IF</text>
+<text x="913" y="173" font-size="12.5" fill="#1c2430">Approved?</text>
+<rect x="1120" y="20" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="1120" y="28" width="4" height="42" rx="2" fill="#1f5fbf"/><text x="1133" y="37" font-size="10.5" fill="#1f5fbf" font-weight="600">HTTP Request</text>
+<text x="1133" y="53" font-size="12.5" fill="#1c2430">Approve run</text>
+<rect x="1120" y="260" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="1120" y="268" width="4" height="42" rx="2" fill="#1f5fbf"/><text x="1133" y="277" font-size="10.5" fill="#1f5fbf" font-weight="600">HTTP Request</text>
+<text x="1133" y="293" font-size="12.5" fill="#1c2430">Reject run</text>
+<rect x="1360" y="140" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="1360" y="148" width="4" height="42" rx="2" fill="#b0303a"/><text x="1373" y="157" font-size="10.5" fill="#b0303a" font-weight="600">Wait</text>
+<text x="1373" y="173" font-size="12.5" fill="#1c2430">Let the run finish</text>
+<rect x="1580" y="140" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="1580" y="148" width="4" height="42" rx="2" fill="#1f5fbf"/><text x="1593" y="157" font-size="10.5" fill="#1f5fbf" font-weight="600">HTTP Request</text>
+<text x="1593" y="173" font-size="12.5" fill="#1c2430">Get final status</text>
+<rect x="1800" y="140" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="1800" y="148" width="4" height="42" rx="2" fill="#4a5a6a"/><text x="1813" y="157" font-size="10.5" fill="#4a5a6a" font-weight="600">Edit Fields</text>
+<text x="1813" y="173" font-size="12.5" fill="#1c2430">Format final status</text>
+<rect x="1360" y="380" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="1360" y="388" width="4" height="42" rx="2" fill="#4a5a6a"/><text x="1373" y="397" font-size="10.5" fill="#4a5a6a" font-weight="600">Edit Fields</text>
+<text x="1373" y="413" font-size="12.5" fill="#1c2430">Format failed decision</text>
+<rect x="2020" y="240" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="2020" y="248" width="4" height="42" rx="2" fill="#1f5fbf"/><text x="2033" y="257" font-size="10.5" fill="#1f5fbf" font-weight="600">HTTP Request</text>
+<text x="2033" y="273" font-size="12.5" fill="#1c2430">Send final status</text>
+<text x="1069" y="152" font-size="11" fill="#46505c">true</text>
+<text x="1069" y="194" font-size="11" fill="#46505c">false</text>
+<text x="1289" y="32" font-size="11" fill="#46505c">ok</text>
+<text x="1289" y="74" font-size="11" fill="#46505c">error</text>
+<text x="1289" y="272" font-size="11" fill="#46505c">ok</text>
+<text x="1289" y="314" font-size="11" fill="#46505c">error</text>
+</svg></div>
+<h3>demo-chat</h3><div class="scroll flow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 684 298" width="684" height="298" role="img" style="min-width:547px" aria-label="n8n workflow demo-chat" font-family="system-ui,-apple-system,Segoe UI,sans-serif">
+<defs><marker id="a-demo-chat" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#6b7785"/></marker></defs>
+<rect width="684" height="298" rx="10" fill="#f6f8fa"/>
+<path d="M184 129C222 129 222 129 258 129" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-demo-chat)"/>
+<path d="M424 117C462 117 462 49 498 49" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-demo-chat)"/>
+<path d="M424 141C462 141 462 249 498 249" fill="none" stroke="#b0303a" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#a-demo-chat)"/>
+<rect x="20" y="100" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="20" y="108" width="4" height="42" rx="2" fill="#7a3fa0"/><text x="33" y="117" font-size="10.5" fill="#7a3fa0" font-weight="600">Webhook</text>
+<text x="33" y="133" font-size="12.5" fill="#1c2430">Chat message</text>
+<rect x="260" y="100" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="260" y="108" width="4" height="42" rx="2" fill="#1f5fbf"/><text x="273" y="117" font-size="10.5" fill="#1f5fbf" font-weight="600">HTTP Request</text>
+<text x="273" y="133" font-size="12.5" fill="#1c2430">Call the gateway</text>
+<rect x="500" y="20" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="500" y="28" width="4" height="42" rx="2" fill="#7a3fa0"/><text x="513" y="37" font-size="10.5" fill="#7a3fa0" font-weight="600">Respond to Webhook</text>
+<text x="513" y="53" font-size="12.5" fill="#1c2430">Reply</text>
+<rect x="500" y="220" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="500" y="228" width="4" height="42" rx="2" fill="#7a3fa0"/><text x="513" y="237" font-size="10.5" fill="#7a3fa0" font-weight="600">Respond to Webhook</text>
+<text x="513" y="253" font-size="12.5" fill="#1c2430">Reply with error</text>
+<text x="429" y="112" font-size="11" fill="#46505c">ok</text>
+<text x="429" y="154" font-size="11" fill="#46505c">error</text>
+</svg></div>
+<h3>gateway-budget-alerts</h3><div class="scroll flow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1104 458" width="1104" height="458" role="img" style="min-width:883px" aria-label="n8n workflow gateway-budget-alerts" font-family="system-ui,-apple-system,Segoe UI,sans-serif">
+<defs><marker id="a-gateway-budget-alerts" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#6b7785"/></marker></defs>
+<rect width="1104" height="458" rx="10" fill="#f6f8fa"/>
+<path d="M184 149C212 149 212 149 238 149" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-gateway-budget-alerts)"/>
+<path d="M404 137C432 137 432 49 458 49" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-gateway-budget-alerts)"/>
+<path d="M404 161C432 161 432 249 458 249" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-gateway-budget-alerts)"/>
+<path d="M624 49C662 49 662 149 698 149" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-gateway-budget-alerts)"/>
+<path d="M624 249C662 249 662 149 698 149" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-gateway-budget-alerts)"/>
+<path d="M184 409C212 409 212 409 238 409" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-gateway-budget-alerts)"/>
+<path d="M404 409C432 409 432 409 458 409" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-gateway-budget-alerts)"/>
+<path d="M624 397C662 397 662 409 698 409" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-gateway-budget-alerts)"/>
+<path d="M864 409C892 409 892 409 918 409" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-gateway-budget-alerts)"/>
+<rect x="20" y="120" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="20" y="128" width="4" height="42" rx="2" fill="#7a3fa0"/><text x="33" y="137" font-size="10.5" fill="#7a3fa0" font-weight="600">Webhook</text>
+<text x="33" y="153" font-size="12.5" fill="#1c2430">Gateway event</text>
+<rect x="240" y="120" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="240" y="128" width="4" height="42" rx="2" fill="#a35a00"/><text x="253" y="137" font-size="10.5" fill="#a35a00" font-weight="600">IF</text>
+<text x="253" y="153" font-size="12.5" fill="#1c2430">Is it a failover?</text>
+<rect x="460" y="20" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="460" y="28" width="4" height="42" rx="2" fill="#4a5a6a"/><text x="473" y="37" font-size="10.5" fill="#4a5a6a" font-weight="600">Edit Fields</text>
+<text x="473" y="53" font-size="12.5" fill="#1c2430">Format failover</text>
+<rect x="460" y="220" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="460" y="228" width="4" height="42" rx="2" fill="#4a5a6a"/><text x="473" y="237" font-size="10.5" fill="#4a5a6a" font-weight="600">Edit Fields</text>
+<text x="473" y="253" font-size="12.5" fill="#1c2430">Format budget alert</text>
+<rect x="700" y="120" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="700" y="128" width="4" height="42" rx="2" fill="#1f5fbf"/><text x="713" y="137" font-size="10.5" fill="#1f5fbf" font-weight="600">HTTP Request</text>
+<text x="713" y="153" font-size="12.5" fill="#1c2430">Notify event</text>
+<rect x="20" y="380" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="20" y="388" width="4" height="42" rx="2" fill="#7a3fa0"/><text x="33" y="397" font-size="10.5" fill="#7a3fa0" font-weight="600">Schedule</text>
+<text x="33" y="413" font-size="12.5" fill="#1c2430">Every hour</text>
+<rect x="240" y="380" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="240" y="388" width="4" height="42" rx="2" fill="#1f5fbf"/><text x="253" y="397" font-size="10.5" fill="#1f5fbf" font-weight="600">HTTP Request</text>
+<text x="253" y="413" font-size="12.5" fill="#1c2430">Get usage</text>
+<rect x="460" y="380" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="460" y="388" width="4" height="42" rx="2" fill="#a35a00"/><text x="473" y="397" font-size="10.5" fill="#a35a00" font-weight="600">IF</text>
+<text x="473" y="413" font-size="12.5" fill="#1c2430">Any team at 80%?</text>
+<rect x="700" y="380" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="700" y="388" width="4" height="42" rx="2" fill="#4a5a6a"/><text x="713" y="397" font-size="10.5" fill="#4a5a6a" font-weight="600">Edit Fields</text>
+<text x="713" y="413" font-size="12.5" fill="#1c2430">Format hourly report</text>
+<rect x="920" y="380" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="920" y="388" width="4" height="42" rx="2" fill="#1f5fbf"/><text x="933" y="397" font-size="10.5" fill="#1f5fbf" font-weight="600">HTTP Request</text>
+<text x="933" y="413" font-size="12.5" fill="#1c2430">Notify hourly report</text>
+<text x="409" y="132" font-size="11" fill="#46505c">true</text>
+<text x="409" y="174" font-size="11" fill="#46505c">false</text>
+<text x="629" y="392" font-size="11" fill="#46505c">true</text>
+</svg></div>
+<h3>rag-eval-watch</h3><div class="scroll flow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1344 318" width="1344" height="318" role="img" style="min-width:1075px" aria-label="n8n workflow rag-eval-watch" font-family="system-ui,-apple-system,Segoe UI,sans-serif">
+<defs><marker id="a-rag-eval-watch" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#6b7785"/></marker></defs>
+<rect width="1344" height="318" rx="10" fill="#f6f8fa"/>
+<path d="M184 49C212 49 212 49 238 49" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-rag-eval-watch)"/>
+<path d="M404 37C442 37 442 49 478 49" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-rag-eval-watch)"/>
+<path d="M404 61C442 61 442 269 478 269" fill="none" stroke="#b0303a" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#a-rag-eval-watch)"/>
+<path d="M644 49C682 49 682 49 718 49" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-rag-eval-watch)"/>
+<path d="M884 37C912 37 912 49 938 49" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-rag-eval-watch)"/>
+<path d="M1104 49C1132 49 1132 149 1158 149" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-rag-eval-watch)"/>
+<path d="M644 269C902 269 902 149 1158 149" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-rag-eval-watch)"/>
+<rect x="20" y="20" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="20" y="28" width="4" height="42" rx="2" fill="#7a3fa0"/><text x="33" y="37" font-size="10.5" fill="#7a3fa0" font-weight="600">Schedule</text>
+<text x="33" y="53" font-size="12.5" fill="#1c2430">Every day at 06:00</text>
+<rect x="240" y="20" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="240" y="28" width="4" height="42" rx="2" fill="#1f5fbf"/><text x="253" y="37" font-size="10.5" fill="#1f5fbf" font-weight="600">HTTP Request</text>
+<text x="253" y="53" font-size="12.5" fill="#1c2430">Run evals</text>
+<rect x="480" y="20" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="480" y="28" width="4" height="42" rx="2" fill="#2c6e8f"/><text x="493" y="37" font-size="10.5" fill="#2c6e8f" font-weight="600">Postgres</text>
+<text x="493" y="53" font-size="12.5" fill="#1c2430">Save run, read</text>
+<text x="493" y="67" font-size="12.5" fill="#1c2430">previous</text>
+<rect x="720" y="20" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="720" y="28" width="4" height="42" rx="2" fill="#a35a00"/><text x="733" y="37" font-size="10.5" fill="#a35a00" font-weight="600">IF</text>
+<text x="733" y="53" font-size="12.5" fill="#1c2430">Dropped over 5 points?</text>
+<rect x="940" y="20" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="940" y="28" width="4" height="42" rx="2" fill="#4a5a6a"/><text x="953" y="37" font-size="10.5" fill="#4a5a6a" font-weight="600">Edit Fields</text>
+<text x="953" y="53" font-size="12.5" fill="#1c2430">Format drop</text>
+<rect x="480" y="240" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="480" y="248" width="4" height="42" rx="2" fill="#4a5a6a"/><text x="493" y="257" font-size="10.5" fill="#4a5a6a" font-weight="600">Edit Fields</text>
+<text x="493" y="273" font-size="12.5" fill="#1c2430">Format eval failure</text>
+<rect x="1160" y="120" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="1160" y="128" width="4" height="42" rx="2" fill="#1f5fbf"/><text x="1173" y="137" font-size="10.5" fill="#1f5fbf" font-weight="600">HTTP Request</text>
+<text x="1173" y="153" font-size="12.5" fill="#1c2430">Notify</text>
+<text x="409" y="32" font-size="11" fill="#46505c">ok</text>
+<text x="409" y="74" font-size="11" fill="#46505c">error</text>
+<text x="889" y="32" font-size="11" fill="#46505c">true</text>
+</svg></div>
+<h3>rag-ingestion</h3><div class="scroll flow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1804 358" width="1804" height="358" role="img" style="min-width:1443px" aria-label="n8n workflow rag-ingestion" font-family="system-ui,-apple-system,Segoe UI,sans-serif">
+<defs><marker id="a-rag-ingestion" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#6b7785"/></marker></defs>
+<rect width="1804" height="358" rx="10" fill="#f6f8fa"/>
+<path d="M184 49C212 49 212 49 238 49" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-rag-ingestion)"/>
+<path d="M404 49C442 49 442 149 478 149" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-rag-ingestion)"/>
+<path d="M184 269C212 269 212 269 238 269" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-rag-ingestion)"/>
+<path d="M404 269C442 269 442 149 478 149" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-rag-ingestion)"/>
+<path d="M644 137C672 137 672 309 698 309" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-rag-ingestion)"/>
+<path d="M644 161C792 161 792 149 938 149" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-rag-ingestion)"/>
+<path d="M864 297C902 297 902 149 938 149" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-rag-ingestion)"/>
+<path d="M864 321C1022 321 1022 309 1178 309" fill="none" stroke="#b0303a" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#a-rag-ingestion)"/>
+<path d="M1104 137C1142 137 1142 49 1178 49" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-rag-ingestion)"/>
+<path d="M1104 161C1142 161 1142 309 1178 309" fill="none" stroke="#b0303a" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#a-rag-ingestion)"/>
+<path d="M1344 49C1372 49 1372 49 1398 49" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-rag-ingestion)"/>
+<path d="M1564 49C1592 49 1592 149 1618 149" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-rag-ingestion)"/>
+<path d="M1344 309C1482 309 1482 149 1618 149" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-rag-ingestion)"/>
+<rect x="20" y="20" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="20" y="28" width="4" height="42" rx="2" fill="#7a3fa0"/><text x="33" y="37" font-size="10.5" fill="#7a3fa0" font-weight="600">Webhook</text>
+<text x="33" y="53" font-size="12.5" fill="#1c2430">Document received</text>
+<rect x="240" y="20" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="240" y="28" width="4" height="42" rx="2" fill="#4a5a6a"/><text x="253" y="37" font-size="10.5" fill="#4a5a6a" font-weight="600">Edit Fields</text>
+<text x="253" y="53" font-size="12.5" fill="#1c2430">Read webhook fields</text>
+<rect x="20" y="240" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="20" y="248" width="4" height="42" rx="2" fill="#7a3fa0"/><text x="33" y="257" font-size="10.5" fill="#7a3fa0" font-weight="600">Manual trigger</text>
+<text x="33" y="273" font-size="12.5" fill="#1c2430">Run by hand</text>
+<rect x="240" y="240" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="240" y="248" width="4" height="42" rx="2" fill="#4a5a6a"/><text x="253" y="257" font-size="10.5" fill="#4a5a6a" font-weight="600">Edit Fields</text>
+<text x="253" y="273" font-size="12.5" fill="#1c2430">Sample document</text>
+<rect x="480" y="120" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="480" y="128" width="4" height="42" rx="2" fill="#a35a00"/><text x="493" y="137" font-size="10.5" fill="#a35a00" font-weight="600">IF</text>
+<text x="493" y="153" font-size="12.5" fill="#1c2430">Is it a URL?</text>
+<rect x="700" y="280" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="700" y="288" width="4" height="42" rx="2" fill="#1f5fbf"/><text x="713" y="297" font-size="10.5" fill="#1f5fbf" font-weight="600">HTTP Request</text>
+<text x="713" y="313" font-size="12.5" fill="#1c2430">Download document</text>
+<rect x="940" y="120" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="940" y="128" width="4" height="42" rx="2" fill="#1f5fbf"/><text x="953" y="137" font-size="10.5" fill="#1f5fbf" font-weight="600">HTTP Request</text>
+<text x="953" y="153" font-size="12.5" fill="#1c2430">Ingest into RAG</text>
+<rect x="1180" y="20" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="1180" y="28" width="4" height="42" rx="2" fill="#2c6e8f"/><text x="1193" y="37" font-size="10.5" fill="#2c6e8f" font-weight="600">Postgres</text>
+<text x="1193" y="53" font-size="12.5" fill="#1c2430">Log ingestion</text>
+<rect x="1400" y="20" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="1400" y="28" width="4" height="42" rx="2" fill="#4a5a6a"/><text x="1413" y="37" font-size="10.5" fill="#4a5a6a" font-weight="600">Edit Fields</text>
+<text x="1413" y="53" font-size="12.5" fill="#1c2430">Format success</text>
+<rect x="1180" y="280" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="1180" y="288" width="4" height="42" rx="2" fill="#4a5a6a"/><text x="1193" y="297" font-size="10.5" fill="#4a5a6a" font-weight="600">Edit Fields</text>
+<text x="1193" y="313" font-size="12.5" fill="#1c2430">Format failure</text>
+<rect x="1620" y="120" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="1620" y="128" width="4" height="42" rx="2" fill="#1f5fbf"/><text x="1633" y="137" font-size="10.5" fill="#1f5fbf" font-weight="600">HTTP Request</text>
+<text x="1633" y="153" font-size="12.5" fill="#1c2430">Notify result</text>
+<text x="649" y="132" font-size="11" fill="#46505c">true</text>
+<text x="649" y="174" font-size="11" fill="#46505c">false</text>
+<text x="869" y="292" font-size="11" fill="#46505c">ok</text>
+<text x="869" y="334" font-size="11" fill="#46505c">error</text>
+<text x="1109" y="132" font-size="11" fill="#46505c">ok</text>
+<text x="1109" y="174" font-size="11" fill="#46505c">error</text>
+</svg></div>
+<footer>What this system does not do: it holds no real customer data, it uses mock providers by default, its
+agent tools only report what they would do, and n8n is not in the request path. It has been run locally, not in production.</footer>
+</main></body></html>

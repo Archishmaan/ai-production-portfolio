@@ -1,0 +1,9 @@
+fastapi==0.*
+uvicorn[standard]==0.*
+httpx==0.28.*
+psycopg[binary,pool]==3.*
+python-multipart==0.*
+pypdf==6.*
+fastembed==0.*
+numpy==2.*
+pytest==8.*

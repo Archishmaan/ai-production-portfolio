@@ -1,0 +1,345 @@
+{
+  "id": "gateway-budget-alerts",
+  "name": "gateway-budget-alerts",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "gateway-events",
+        "options": {}
+      },
+      "id": "e96cc266-6c83-5eeb-9200-b7420ff5f842",
+      "name": "Gateway event",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "e4b87379-684d-5b15-af01-c5c5f62f3611"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "88328c4d-0864-5e79-9a4a-d871399bfbed",
+              "leftValue": "={{ $json.body.event === 'failover' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "88328c4d-0864-5e79-9a4a-d871399bfbed",
+      "name": "Is it a failover?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8f231958-3419-5494-8a1e-7580acb14edd",
+              "name": "text",
+              "value": "=Failover: {{ $json.body.failed_provider }} failed ({{ $json.body.reason }}) for {{ $json.body.team }}. {{ $json.body.recovered ? $json.body.next_provider + ' answered instead.' : $json.body.next_provider + ' failed too, so the caller got an error.' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0dfc479a-0225-5bda-aff5-8ad9d06811a0",
+      "name": "Format failover",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d7984456-6d40-5a3a-93c7-3c8852b3813b",
+              "name": "text",
+              "value": "={{ $json.body.event === 'budget_100' ? 'Budget cut-off' : 'Budget warning' }}: {{ $json.body.team }} has spent ${{ $json.body.spend_usd.toFixed(4) }} of ${{ $json.body.budget_usd.toFixed(2) }} this month. {{ $json.body.event === 'budget_100' ? 'New requests are now blocked.' : 'It passed 80%.' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f359bf3e-0c01-5c0c-a204-9c3900dd1f1a",
+      "name": "Format budget alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://inbox:8090",
+        "options": {
+          "timeout": 120000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text }) }}"
+      },
+      "id": "41702cc4-6a77-572e-ba0d-917e6f11fb8b",
+      "name": "Notify event",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "id": "4f73925f-66c7-55ad-8f8a-43fbd8d6ea37",
+      "name": "Every hour",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://gateway:8000/admin/usage",
+        "options": {
+          "timeout": 120000
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "id": "fb219f51-346a-5152-8f41-af5f25ef949f",
+      "name": "Get usage",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        260
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "gatewayAdminKey",
+          "name": "Gateway admin key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7032d451-e931-5847-8d1c-6022273f3bdc",
+              "leftValue": "={{ $json.teams.some(t => t.percent_used >= 80) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7032d451-e931-5847-8d1c-6022273f3bdc",
+      "name": "Any team at 80%?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f7789353-2a58-5fb5-b994-f0f25a193fe9",
+              "name": "text",
+              "value": "=Teams at 80% of budget or more:\n{{ $json.teams.filter(t => t.percent_used >= 80).map(t => `${t.team}: ${t.percent_used}% ($${t.spend_usd.toFixed(4)} of $${t.budget_usd.toFixed(2)})`).join('\\n') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5dff7376-27e5-500f-ac4f-424471796b43",
+      "name": "Format hourly report",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        680,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://inbox:8090",
+        "options": {
+          "timeout": 120000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text }) }}"
+      },
+      "id": "2f889f7e-0c41-5ef5-bbfa-8367218070a1",
+      "name": "Notify hourly report",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        900,
+        260
+      ]
+    }
+  ],
+  "connections": {
+    "Gateway event": {
+      "main": [
+        [
+          {
+            "node": "Is it a failover?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is it a failover?": {
+      "main": [
+        [
+          {
+            "node": "Format failover",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format budget alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format failover": {
+      "main": [
+        [
+          {
+            "node": "Notify event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format budget alert": {
+      "main": [
+        [
+          {
+            "node": "Notify event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every hour": {
+      "main": [
+        [
+          {
+            "node": "Get usage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get usage": {
+      "main": [
+        [
+          {
+            "node": "Any team at 80%?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Any team at 80%?": {
+      "main": [
+        [
+          {
+            "node": "Format hourly report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format hourly report": {
+      "main": [
+        [
+          {
+            "node": "Notify hourly report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {}
+}

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1104 458" width="1104" height="458" role="img" style="min-width:883px" aria-label="n8n workflow gateway-budget-alerts" font-family="system-ui,-apple-system,Segoe UI,sans-serif">
+<defs><marker id="a-gateway-budget-alerts" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#6b7785"/></marker></defs>
+<rect width="1104" height="458" rx="10" fill="#f6f8fa"/>
+<path d="M184 149C212 149 212 149 238 149" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-gateway-budget-alerts)"/>
+<path d="M404 137C432 137 432 49 458 49" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-gateway-budget-alerts)"/>
+<path d="M404 161C432 161 432 249 458 249" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-gateway-budget-alerts)"/>
+<path d="M624 49C662 49 662 149 698 149" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-gateway-budget-alerts)"/>
+<path d="M624 249C662 249 662 149 698 149" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-gateway-budget-alerts)"/>
+<path d="M184 409C212 409 212 409 238 409" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-gateway-budget-alerts)"/>
+<path d="M404 409C432 409 432 409 458 409" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-gateway-budget-alerts)"/>
+<path d="M624 397C662 397 662 409 698 409" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-gateway-budget-alerts)"/>
+<path d="M864 409C892 409 892 409 918 409" fill="none" stroke="#6b7785" stroke-width="1.6" marker-end="url(#a-gateway-budget-alerts)"/>
+<rect x="20" y="120" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="20" y="128" width="4" height="42" rx="2" fill="#7a3fa0"/><text x="33" y="137" font-size="10.5" fill="#7a3fa0" font-weight="600">Webhook</text>
+<text x="33" y="153" font-size="12.5" fill="#1c2430">Gateway event</text>
+<rect x="240" y="120" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="240" y="128" width="4" height="42" rx="2" fill="#a35a00"/><text x="253" y="137" font-size="10.5" fill="#a35a00" font-weight="600">IF</text>
+<text x="253" y="153" font-size="12.5" fill="#1c2430">Is it a failover?</text>
+<rect x="460" y="20" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="460" y="28" width="4" height="42" rx="2" fill="#4a5a6a"/><text x="473" y="37" font-size="10.5" fill="#4a5a6a" font-weight="600">Edit Fields</text>
+<text x="473" y="53" font-size="12.5" fill="#1c2430">Format failover</text>
+<rect x="460" y="220" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="460" y="228" width="4" height="42" rx="2" fill="#4a5a6a"/><text x="473" y="237" font-size="10.5" fill="#4a5a6a" font-weight="600">Edit Fields</text>
+<text x="473" y="253" font-size="12.5" fill="#1c2430">Format budget alert</text>
+<rect x="700" y="120" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="700" y="128" width="4" height="42" rx="2" fill="#1f5fbf"/><text x="713" y="137" font-size="10.5" fill="#1f5fbf" font-weight="600">HTTP Request</text>
+<text x="713" y="153" font-size="12.5" fill="#1c2430">Notify event</text>
+<rect x="20" y="380" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="20" y="388" width="4" height="42" rx="2" fill="#7a3fa0"/><text x="33" y="397" font-size="10.5" fill="#7a3fa0" font-weight="600">Schedule</text>
+<text x="33" y="413" font-size="12.5" fill="#1c2430">Every hour</text>
+<rect x="240" y="380" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="240" y="388" width="4" height="42" rx="2" fill="#1f5fbf"/><text x="253" y="397" font-size="10.5" fill="#1f5fbf" font-weight="600">HTTP Request</text>
+<text x="253" y="413" font-size="12.5" fill="#1c2430">Get usage</text>
+<rect x="460" y="380" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="460" y="388" width="4" height="42" rx="2" fill="#a35a00"/><text x="473" y="397" font-size="10.5" fill="#a35a00" font-weight="600">IF</text>
+<text x="473" y="413" font-size="12.5" fill="#1c2430">Any team at 80%?</text>
+<rect x="700" y="380" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="700" y="388" width="4" height="42" rx="2" fill="#4a5a6a"/><text x="713" y="397" font-size="10.5" fill="#4a5a6a" font-weight="600">Edit Fields</text>
+<text x="713" y="413" font-size="12.5" fill="#1c2430">Format hourly report</text>
+<rect x="920" y="380" width="164" height="58" rx="7" fill="#fff" stroke="#c3cbd5"/><rect x="920" y="388" width="4" height="42" rx="2" fill="#1f5fbf"/><text x="933" y="397" font-size="10.5" fill="#1f5fbf" font-weight="600">HTTP Request</text>
+<text x="933" y="413" font-size="12.5" fill="#1c2430">Notify hourly report</text>
+<text x="409" y="132" font-size="11" fill="#46505c">true</text>
+<text x="409" y="174" font-size="11" fill="#46505c">false</text>
+<text x="629" y="392" font-size="11" fill="#46505c">true</text>
+</svg>

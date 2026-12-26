@@ -1,0 +1,247 @@
+{
+  "id": "rag-eval-watch",
+  "name": "rag-eval-watch",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 6
+            }
+          ]
+        }
+      },
+      "id": "f69f0752-1ced-5873-b9c8-7935ae98c2f8",
+      "name": "Every day at 06:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://rag:8000/evals/run",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "2fa4a4a1-24d8-5e23-b014-389ad175ac15",
+      "name": "Run evals",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH prev AS (SELECT hit_rate FROM eval_history ORDER BY id DESC LIMIT 1),\n     ins AS (INSERT INTO eval_history (hit_rate, groundedness, k) VALUES ($1, $2, $3) RETURNING hit_rate, groundedness, k)\nSELECT ins.*, (SELECT hit_rate FROM prev) AS previous FROM ins",
+        "options": {
+          "queryReplacement": "={{ [$json.hit_rate, $json.groundedness, $json.k] }}"
+        }
+      },
+      "id": "ecc861e2-c1c7-5596-a18d-f6cc3f519b23",
+      "name": "Save run, read previous",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        460,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "portfolioPostgres",
+          "name": "Portfolio Postgres (ops)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3392da1f-8550-5e48-8042-9897d16a400d",
+              "leftValue": "={{ $json.previous !== null && $json.previous - $json.hit_rate > 0.05 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3392da1f-8550-5e48-8042-9897d16a400d",
+      "name": "Dropped over 5 points?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        700,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "097c737d-6a3e-5e5d-acd7-fc4bdf7acae0",
+              "name": "text",
+              "value": "=RAG quality dropped: hit-rate@{{ $json.k }} went from {{ ($json.previous * 100).toFixed(1) }}% to {{ ($json.hit_rate * 100).toFixed(1) }}%. Groundedness is {{ ($json.groundedness * 100).toFixed(1) }}%.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "40e810c4-89b7-54f6-8d88-b9b7e3532979",
+      "name": "Format drop",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        920,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "054213ca-52e4-5f7f-b19c-c75aab3c4d60",
+              "name": "text",
+              "value": "=The daily RAG eval did not run: {{ $json.error?.message ?? $json.error ?? 'unknown error' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e2c85500-d7c1-5118-8416-ff7f994f089f",
+      "name": "Format eval failure",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://inbox:8090",
+        "options": {
+          "timeout": 120000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text }) }}"
+      },
+      "id": "5bbf7c7c-7b62-5a31-bad5-ab3266ba5abb",
+      "name": "Notify",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1140,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Every day at 06:00": {
+      "main": [
+        [
+          {
+            "node": "Run evals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run evals": {
+      "main": [
+        [
+          {
+            "node": "Save run, read previous",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format eval failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save run, read previous": {
+      "main": [
+        [
+          {
+            "node": "Dropped over 5 points?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dropped over 5 points?": {
+      "main": [
+        [
+          {
+            "node": "Format drop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format drop": {
+      "main": [
+        [
+          {
+            "node": "Notify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format eval failure": {
+      "main": [
+        [
+          {
+            "node": "Notify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {}
+}

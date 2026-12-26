@@ -1,0 +1,18 @@
+{
+  "answerable": [
+    "What does SEV2 mean?", "How long after recovery can we close an incident?", "Who is allowed admin on databases?",
+    "How long does granted production access last?", "Why can't I connect to the database from my laptop?",
+    "On which day should keys not be rotated?", "How long can I still recover an old key?",
+    "When does the weekly release happen?", "What makes a rollout stop automatically?",
+    "How long do we keep audit logs?", "Should high CPU wake somebody up?", "How long are backups kept?",
+    "How often do we practise restores?", "When are office hours?", "Do I get time off after being on call?"
+  ],
+  "unanswerable": [
+    "How many vacation days do I get?", "What is the office wifi password?", "Who is the CEO?",
+    "How do I expense a taxi?", "Which programming language is Beacon written in?", "What is the dress code?",
+    "How do I reset my email password?", "What does the enterprise plan cost customers?",
+    "Where is the Berlin office?", "How do I set up a Kubernetes cluster?", "What is our SOC 2 audit date?",
+    "How do I add a user to the payroll system?", "Who won the hackathon?", "What laptop models can I choose?",
+    "How do I order a new keyboard?"
+  ]
+}
